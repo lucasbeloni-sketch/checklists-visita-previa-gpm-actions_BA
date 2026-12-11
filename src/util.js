@@ -39,6 +39,27 @@ function mesAnoD1(tz, now = new Date()) {
   return `${String(mes).padStart(2, "0")}.${ano}`;
 }
 
+// Periodos de cada run (decisao do usuario 11/12/2026): mes ANTERIOR fechado
+// (dia 1 ao ultimo dia) + mes VIGENTE (dia 1 a ontem). Refazer o anterior pega
+// checklist lancado com atraso depois da virada. No dia 1 o vigente ainda nao
+// tem dia completo: so o anterior (igual ao D-1 de antes).
+// Devolve [{ mesAno, intervalo: {inicio, fim} }], anterior primeiro.
+function periodosAlvo(tz, incluirAnterior = true, now = new Date()) {
+  const hoje = partesData(tz, now);
+  const mm = (p) => `${String(p.mes).padStart(2, "0")}.${p.ano}`;
+  const out = [];
+  if (incluirAnterior || hoje.dia === 1) {
+    const a = hoje.mes === 1 ? { ano: hoje.ano - 1, mes: 12 } : { ano: hoje.ano, mes: hoje.mes - 1 };
+    const ultimo = new Date(Date.UTC(a.ano, a.mes, 0)).getUTCDate();
+    out.push({ mesAno: mm(a), intervalo: { inicio: { ...a, dia: 1 }, fim: { ...a, dia: ultimo } } });
+  }
+  if (hoje.dia > 1) {
+    const { inicio, fim } = intervaloD1(tz, now);
+    out.push({ mesAno: mm(inicio), intervalo: { inicio, fim } });
+  }
+  return out;
+}
+
 // "dd/mm/aaaa" de uma parte {ano,mes,dia} — formato que os campos do GPM usam.
 function fmtBR({ ano, mes, dia }) {
   return `${String(dia).padStart(2, "0")}/${String(mes).padStart(2, "0")}/${ano}`;
@@ -81,4 +102,4 @@ function validarIntervalo(buffer, mesAno) {
   return { min: min?.br ?? null, max: max?.br ?? null, fora, total: linhas.length - 1 };
 }
 
-module.exports = { partesData, ontem, intervaloD1, mesAnoD1, fmtBR, contarLinhasDados, validarIntervalo };
+module.exports = { partesData, ontem, intervaloD1, mesAnoD1, periodosAlvo, fmtBR, contarLinhasDados, validarIntervalo };

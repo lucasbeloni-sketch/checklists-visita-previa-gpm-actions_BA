@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { ontem, intervaloD1, mesAnoD1, fmtBR, contarLinhasDados, validarIntervalo } = require("../src/util");
+const { ontem, intervaloD1, mesAnoD1, fmtBR, contarLinhasDados, validarIntervalo, periodosAlvo } = require("../src/util");
 
 const TZ = "America/Sao_Paulo";
 // Meio-dia UTC de uma data local BA (UTC-3) — evita ambiguidade de fuso.
@@ -75,4 +75,26 @@ test("validarIntervalo: sem a coluna Data Execução nao acusa nada", () => {
   assert.strictEqual(r.fora, false);
   assert.strictEqual(r.min, null);
   assert.strictEqual(r.total, 1);
+});
+
+test("periodosAlvo: 11/12/2026 -> novembro inteiro + dezembro ate ontem", () => {
+  const r = periodosAlvo(TZ, true, em("2026-12-11"));
+  assert.deepStrictEqual(r.map((p) => [p.mesAno, fmtBR(p.intervalo.inicio), fmtBR(p.intervalo.fim)]),
+    [["11.2026", "01/11/2026", "30/11/2026"], ["12.2026", "01/12/2026", "10/12/2026"]]);
+});
+
+test("periodosAlvo: dia 1 -> so o mes anterior inteiro (igual ao D-1 antigo)", () => {
+  const r = periodosAlvo(TZ, true, em("2027-01-01"));
+  assert.deepStrictEqual(r.map((p) => [p.mesAno, fmtBR(p.intervalo.inicio), fmtBR(p.intervalo.fim)]),
+    [["12.2026", "01/12/2026", "31/12/2026"]]);
+});
+
+test("periodosAlvo: incluirAnterior=false = D-1 antigo", () => {
+  const r = periodosAlvo(TZ, false, em("2026-12-11"));
+  assert.deepStrictEqual(r.map((p) => p.mesAno), ["12.2026"]);
+  assert.deepStrictEqual(periodosAlvo(TZ, false, em("2026-12-01")).map((p) => p.mesAno), ["11.2026"]);
+});
+
+test("periodosAlvo: fevereiro bissexto", () => {
+  assert.strictEqual(fmtBR(periodosAlvo(TZ, true, em("2028-03-05"))[0].intervalo.fim), "29/02/2028");
 });

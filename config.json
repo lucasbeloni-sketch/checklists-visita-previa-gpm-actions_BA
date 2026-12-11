@@ -21,6 +21,8 @@
 
   "zipPattern": "Checklists PerguntaResposta",
   "minLinhasDados": 1,
+  "_comentario_periodo": "Todo run exporta o mes anterior fechado (01 ao ultimo dia) + o mes vigente (01 a ontem). false = so D-1 (comportamento antigo).",
+  "incluirMesAnterior": true,
 
   "_comentario_filtros": "Combinacao fixa da rotina (nunca muda). As 4 datas sao calculadas em runtime, ancoradas em ontem (D-1): inicio = dia 1 do mes de ontem, fim = ontem. Os DOIS pares (Data Servico e Data Inspecao) recebem o MESMO par de datas.",
   "finalidade": "10 - Vistoria de Obras Elétricas",

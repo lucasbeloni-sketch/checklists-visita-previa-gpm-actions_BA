@@ -16,9 +16,13 @@ o upload vai direto pela Drive API com service account.
 1. Login no GPM BA (`#idLogin`/`#idSenha`).
 2. Abre Segurança > Checklists > Exportações > Checklists Pergunta/Resposta
    (por URL calibrada, ou clicando no menu por texto).
-3. Calcula o período **ancorado em ontem (D-1)**:
-   - Início = 1º dia do **mês de ontem**
-   - Fim = ontem
+3. Calcula **2 períodos** (desde 11/12/2026; `config.json -> incluirMesAnterior`):
+   - mês anterior fechado: 1º ao último dia → `mm.aaaa.csv` do mês anterior
+   - mês vigente: 1º dia a ontem (D-1) → `mm.aaaa.csv` do mês vigente
+   - no dia 1 só o anterior (o vigente ainda não tem dia completo)
+   - em janeiro, se o ano anterior já estiver consolidado em `aaaa.csv`, o
+     dezembro não é rebaixado (não duplica)
+   - uma sessão (login) por período; os passos abaixo valem para cada um
    - Os **4** campos recebem esse mesmo par (Data Serviço Início/Fim + Data
      Inspeção Início/Fim).
 4. Seleciona `Finalidade = 10 - Vistoria de Obras Elétricas` e
@@ -29,7 +33,8 @@ o upload vai direto pela Drive API com service account.
 7. Extrai o CSV do zip, valida linhas + coluna `Data Execução`, e sobrescreve
    `mm.aaaa.csv` no Drive (com auto-dedup de duplicatas de mesmo nome).
 
-Virada de mês é automática: no dia 1, ontem pertence ao mês anterior, então a
+Virada de mês: o mês anterior é refeito em todo run (pega checklist lançado com
+atraso). Antes de 11/12/2026: no dia 1, ontem pertence ao mês anterior, então a
 rodada fecha o mês anterior completo. Nenhuma lógica extra.
 
 Mês/período **sem registros** (toast laranja "Nenhum registro encontrado") é
